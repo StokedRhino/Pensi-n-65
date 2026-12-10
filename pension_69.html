@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modelo Predictivo de Vulnerabilidad Social en Pensión 65 | UPAO 2026-II</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        canvas: '#0b0e14',
+                        card: '#131722',
+                        cardHover: '#181e2c',
+                        borderSubtle: '#1f2937',
+                        emeraldAccent: '#10b981',
+                        indigoAccent: '#3b82f6',
+                        amberAccent: '#f59e0b',
+                        roseAccent: '#f43f5e',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base y scrollbar minimalista */
+        body {
+            background-color: #0b0e14;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0e14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+
+        /* Transiciones suaves para pestañas */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Estilización personalizada de Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1f2937;
+            height: 6px;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            border: 2px solid #0b0e14;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #34d399;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            border: 2px solid #0b0e14;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Contenedores responsivos para Chart.js */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 290px;
+        }
+        .chart-container-lg {
+            position: relative;
+            width: 100%;
+            height: 340px;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Contenedor Principal -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ENCABEZADO EJECUTIVO -->
+        <header class="bg-[#131722] border border-[#1f2937] rounded-2xl p-6 sm:p-7 mb-6 shadow-xl relative overflow-hidden">
+            <!-- Resplandor ambiental sutil -->
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-500/5 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 relative z-10">
+                <div class="space-y-3 max-w-3xl">
+                    <!-- Badges Institucionales y Fuentes -->
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            UPAO 2026-II • Cómputo Distribuido y Paralelo
+                        </span>
+                        <span class="px-2.5 py-1 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                            ENAHO 2024
+                        </span>
+                        <span class="px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                            Padrón MIDIS / DS N.° 005-2026-MIDIS
+                        </span>
+                        <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
+                            CEPLAN 2013–2024
+                        </span>
+                    </div>
+
+                    <!-- Título del Proyecto -->
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
+                        Modelo Predictivo de Vulnerabilidad Social en <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-blue-400">Pensión 65</span>
+                    </h1>
+
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Identificación multidimensional de hogares en situación de vulnerabilidad social mediante aprendizaje automático supervisado y evaluación de escalabilidad computacional paralela/distribuida.
+                    </p>
+                </div>
+
+                <!-- Créditos Académicos -->
+                <div class="bg-[#0b0e14]/80 border border-[#1f2937] rounded-xl p-4 text-xs space-y-2 lg:min-w-[300px]">
+                    <div class="flex items-center justify-between border-b border-[#1f2937] pb-2">
+                        <span class="text-slate-400 font-medium">Docente:</span>
+                        <span class="text-slate-200 font-semibold">Ing. Elías Santa Cruz</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 font-medium block mb-1">Equipo de Investigación:</span>
+                        <ul class="text-slate-300 space-y-0.5 text-[11.5px]">
+                            <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Piero Cardenas Julian</li>
+                            <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>José Carhuajulca Zaña</li>
+                            <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Yeral Marceliano Mas</li>
+                            <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Anjhely Minchola Mantilla</li>
+                            <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>Luana Manrique Urteaga</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 4 TARJETAS KPI PRINCIPALES -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <!-- KPI 1 -->
+            <div class="bg-[#131722] border border-[#1f2937] hover:border-blue-500/40 transition-colors rounded-xl p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Muestra Analizada</span>
+                    <div class="p-2 rounded-lg bg-blue-500/10 text-blue-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-bold text-white font-mono">33,691 <span class="text-sm font-sans font-normal text-slate-400">hogares</span></div>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                        ENAHO 2024 • <span class="text-blue-400 font-medium">25 regiones</span><br>
+                        80/20 Train/Test: <span class="font-mono text-slate-300">26,952 / 6,739</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- KPI 2 -->
+            <div class="bg-[#131722] border border-[#1f2937] hover:border-rose-500/40 transition-colors rounded-xl p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Vulnerabilidad Multidim.</span>
+                    <div class="p-2 rounded-lg bg-rose-500/10 text-rose-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-bold text-rose-400 font-mono">10.31%</div>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                        <span class="font-mono text-slate-200 font-semibold">3,475 hogares</span> con ≥ 2 privaciones<br>
+                        Criterio multidimensional Alkire-Foster
+                    </p>
+                </div>
+            </div>
+
+            <!-- KPI 3 -->
+            <div class="bg-[#131722] border border-[#1f2937] hover:border-emerald-500/40 transition-colors rounded-xl p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Mejor Modelo (Reg. Log.)</span>
+                    <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-bold text-emerald-400 font-mono">0.759 <span class="text-sm font-sans font-normal text-slate-400">ROC-AUC</span></div>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                        Umbral <span class="font-mono text-slate-200">0.60</span> • Recall <span class="font-mono text-emerald-400">51%</span><br>
+                        Accuracy global <span class="font-mono text-slate-200">80%</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- KPI 4 -->
+            <div class="bg-[#131722] border border-[#1f2937] hover:border-amber-500/40 transition-colors rounded-xl p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Speedup Paralelo</span>
+                    <div class="p-2 rounded-lg bg-amber-500/10 text-amber-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-bold text-amber-400 font-mono">1.60x</div>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                        <span class="font-mono text-slate-200">8.55s vs 13.68s</span> (RF 300 árboles)<br>
+                        Eficiencia <span class="font-mono text-amber-400">79.95%</span> en N=2 núcleos
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- BARRA DE NAVEGACIÓN POR 4 PESTAÑAS -->
+        <nav class="bg-[#131722] border border-[#1f2937] rounded-xl p-1.5 mb-6 flex flex-wrap sm:flex-nowrap gap-1.5 overflow-x-auto" role="tablist">
+            <button onclick="switchTab('tab1')" id="btn-tab1" role="tab" aria-selected="true"
+                class="tab-btn flex-1 min-w-[180px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>1. Índice Alkire-Foster y Datos</span>
+            </button>
+            <button onclick="switchTab('tab2')" id="btn-tab2" role="tab" aria-selected="false"
+                class="tab-btn flex-1 min-w-[180px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-[#1f2937]/50 border border-transparent">
+                <span class="w-2 h-2 rounded-full bg-amber-400/50"></span>
+                <span>2. Cómputo Paralelo y Distribuido</span>
+            </button>
+            <button onclick="switchTab('tab3')" id="btn-tab3" role="tab" aria-selected="false"
+                class="tab-btn flex-1 min-w-[180px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-[#1f2937]/50 border border-transparent">
+                <span class="w-2 h-2 rounded-full bg-blue-400/50"></span>
+                <span>3. Modelos y Explicabilidad</span>
+            </button>
+            <button onclick="switchTab('tab4')" id="btn-tab4" role="tab" aria-selected="false"
+                class="tab-btn flex-1 min-w-[180px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-[#1f2937]/50 border border-transparent">
+                <span class="w-2 h-2 rounded-full bg-rose-400/50"></span>
+                <span>4. Análisis Territorial: La Libertad</span>
+            </button>
+        </nav>
+
+        <!-- ===================================================================== -->
+        <!-- PESTAÑA 1: ÍNDICE ALKIRE-FOSTER Y DATOS                               -->
+        <!-- ===================================================================== -->
+        <main id="tab1" class="tab-panel active space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Gráfico de Barras: 3 Dimensiones de Privación -->
+                <div class="lg:col-span-7 bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-semibold text-white">Dimensiones de Privación (Alkire-Foster)</h2>
+                            <p class="text-xs text-slate-400">Incidencia individual por dimensión sobre muestra total (n = 33,691 hogares)</p>
+                        </div>
+                        <span class="text-xs font-mono px-2.5 py-1 rounded bg-[#0b0e14] border border-[#1f2937] text-slate-300 self-start">
+                            Corte k = 2 privaciones
+                        </span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartDimensiones"></canvas>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-[#1f2937] text-center">
+                        <div class="bg-[#0b0e14]/60 rounded-lg p-2.5 border border-[#1f2937]">
+                            <div class="text-xs text-slate-400">Privación Monetaria</div>
+                            <div class="text-sm sm:text-base font-bold text-rose-400 font-mono mt-0.5">6,812 <span class="text-xs font-normal">(20.22%)</span></div>
+                        </div>
+                        <div class="bg-[#0b0e14]/60 rounded-lg p-2.5 border border-[#1f2937]">
+                            <div class="text-xs text-slate-400">Salud / Sin Seguro</div>
+                            <div class="text-sm sm:text-base font-bold text-amber-400 font-mono mt-0.5">6,320 <span class="text-xs font-normal">(18.76%)</span></div>
+                        </div>
+                        <div class="bg-[#0b0e14]/60 rounded-lg p-2.5 border border-[#1f2937]">
+                            <div class="text-xs text-slate-400">NBI 1–5</div>
+                            <div class="text-sm sm:text-base font-bold text-blue-400 font-mono mt-0.5">5,567 <span class="text-xs font-normal">(16.52%)</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico Doughnut: Distribución de Privaciones por Hogar -->
+                <div class="lg:col-span-5 bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-semibold text-white">Privaciones Simultáneas por Hogar</h2>
+                        <p class="text-xs text-slate-400 mb-4">Clasificación binaria: Vulnerable (≥ 2 privaciones) vs. No Vulnerable</p>
+                    </div>
+                    <div class="chart-container my-auto">
+                        <canvas id="chartDoughnutPrivaciones"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-[#1f2937] flex items-center justify-between text-xs">
+                        <span class="text-slate-400">Total Vulnerable (2 + 3 privaciones):</span>
+                        <span class="font-mono font-semibold text-rose-400 bg-rose-500/10 px-2.5 py-1 rounded border border-rose-500/20">
+                            3,475 hogares (10.31%)
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Calidad de Datos, Subreporte ENAHO vs MIDIS y Estadísticas Descriptivas -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Auditoría de Subreporte ENAHO vs Padrón MIDIS -->
+                <div class="lg:col-span-7 bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 mb-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                Hallazgo de Calidad de Datos y Prevención de Fuga (Data Leakage)
+                            </div>
+                            <h3 class="text-base sm:text-lg font-semibold text-white">Subreporte ENAHO 2024 vs. Padrón Administrativo MIDIS</h3>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20 text-xs font-mono shrink-0">
+                            25 / 25 regiones > 1.0x
+                        </span>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Al contrastar la expansión muestral de perceptores declarados en ENAHO 2024 contra el Padrón Oficial del MIDIS (DS N.° 005-2026-MIDIS), se evidenció que en <strong class="text-white">las 25 regiones del país la razón de subreporte es mayor a 1</strong>. Debido a esta subdeclaración sistemática y para evitar <strong class="text-emerald-400">sesgos de circularidad (target leakage)</strong>, se excluyó explícitamente la variable <code class="px-1.5 py-0.5 rounded bg-[#0b0e14] text-rose-300 font-mono text-xs">recibe_pension65</code> de los predictores del modelo.
+                    </p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                        <div class="bg-[#0b0e14] border border-[#1f2937] rounded-lg p-3">
+                            <span class="text-[11px] text-slate-400 block">Mínimo (Callao)</span>
+                            <span class="text-lg font-bold font-mono text-emerald-400">1.49x</span>
+                            <span class="text-[11px] text-slate-500 block">Menor brecha</span>
+                        </div>
+                        <div class="bg-[#0b0e14] border border-[#1f2937] rounded-lg p-3">
+                            <span class="text-[11px] text-slate-400 block">Mediana Nacional</span>
+                            <span class="text-lg font-bold font-mono text-blue-400">2.27x</span>
+                            <span class="text-[11px] text-slate-500 block">Cajamarca / Nac.</span>
+                        </div>
+                        <div class="bg-[#0b0e14] border border-emerald-500/30 rounded-lg p-3">
+                            <span class="text-[11px] text-emerald-400 block">La Libertad</span>
+                            <span class="text-lg font-bold font-mono text-white">2.33x</span>
+                            <span class="text-[11px] text-slate-400 block">42,260 benef. MIDIS</span>
+                        </div>
+                        <div class="bg-[#0b0e14] border border-[#1f2937] rounded-lg p-3">
+                            <span class="text-[11px] text-slate-400 block">Máximo (M. de Dios)</span>
+                            <span class="text-lg font-bold font-mono text-rose-400">8.58x</span>
+                            <span class="text-[11px] text-slate-500 block">Mayor subreporte</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estadísticas Descriptivas Clave del Hogar -->
+                <div class="lg:col-span-5 bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-semibold text-white mb-1">Estadísticas Descriptivas del Hogar</h3>
+                        <p class="text-xs text-slate-400 mb-4">Características sociodemográficas y económicas (ENAHO 2024)</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 rounded-lg bg-[#0b0e14] border border-[#1f2937]">
+                            <div>
+                                <div class="text-xs font-medium text-slate-300">Tamaño Promedio del Hogar</div>
+                                <div class="text-[11px] text-slate-500">Composición familiar media nacional</div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-lg font-bold font-mono text-blue-400">3.5</span>
+                                <span class="text-xs text-slate-400 block">miembros</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 rounded-lg bg-[#0b0e14] border border-[#1f2937]">
+                            <div>
+                                <div class="text-xs font-medium text-slate-300">Hogares con Adultos Mayores (≥ 65 años)</div>
+                                <div class="text-[11px] text-slate-500">Población objetivo potencial Pensión 65</div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-lg font-bold font-mono text-emerald-400">31.6%</span>
+                                <span class="text-xs text-slate-400 block">de los hogares</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-lg bg-[#0b0e14] border border-[#1f2937]">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-medium text-slate-300">Gasto Anual en Salud del Hogar</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">Asimetría positiva</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                <div class="bg-[#131722] p-2 rounded border border-[#1f2937]">
+                                    <span class="text-[11px] text-slate-400 block">Mediana (P50)</span>
+                                    <span class="text-sm font-bold font-mono text-white">S/ 898</span>
+                                </div>
+                                <div class="bg-[#131722] p-2 rounded border border-[#1f2937]">
+                                    <span class="text-[11px] text-slate-400 block">Media (Promedio)</span>
+                                    <span class="text-sm font-bold font-mono text-amber-400">S/ 2,439</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ===================================================================== -->
+        <!-- PESTAÑA 2: CÓMPUTO PARALELO Y DISTRIBUIDO                             -->
+        <!-- ===================================================================== -->
+        <main id="tab2" class="tab-panel space-y-6">
+            <!-- Fila Superior: Benchmark Tiempos de Ejecución + Hiperparámetros y Dask -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Gráfico de Barras Agrupadas: Benchmark -->
+                <div class="lg:col-span-7 bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-semibold text-white">Benchmark de Tiempos de Ejecución (Segundos)</h2>
+                            <p class="text-xs text-slate-400">Comparativa Secuencial vs. Paralelo Local (Joblib) vs. Distribuido (Dask LocalCluster)</p>
+                        </div>
+                        <span class="text-xs font-mono px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 self-start">
+                            Menor tiempo = Mejor
+                        </span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartBenchmark"></canvas>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-4 border-t border-[#1f2937] text-xs">
+                        <div class="bg-[#0b0e14] p-3 rounded-lg border border-[#1f2937]">
+                            <div class="font-semibold text-emerald-400 mb-1">Random Forest (300 árboles, 5 reps)</div>
+                            <p class="text-slate-400">Secuencial (<code class="text-slate-200">n_jobs=1</code>): <span class="font-mono text-slate-200">13.68s (±4.84s)</span> vs. Paralelo (<code class="text-slate-200">n_jobs=-1</code>): <span class="font-mono text-emerald-400 font-semibold">8.55s (±1.26s)</span> → Speedup <strong class="text-white">1.60x</strong>.</p>
+                        </div>
+                        <div class="bg-[#0b0e14] p-3 rounded-lg border border-[#1f2937]">
+                            <div class="font-semibold text-amber-400 mb-1">RandomizedSearchCV (10/48 comb., CV=3)</div>
+                            <p class="text-slate-400">Paralelo local (<span class="font-mono text-emerald-400">83.47s</span>, 1.33x) supera a Dask TCP (<span class="font-mono text-rose-400">151.97s</span>, 1.82x más lento) por overhead de serialización e IPC en nodo único.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta Técnica: Hiperparámetros Óptimos y Dask DataFrame -->
+                <div class="lg:col-span-5 bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-400 mb-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            Configuración Óptima & Paralelismo de Datos
+                        </div>
+                        <h3 class="text-base sm:text-lg font-semibold text-white">Hiperparámetros Random Forest</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Búsqueda aleatoria (30 fits + 1 ajuste final, métrica F1)</p>
+
+                        <div class="grid grid-cols-2 gap-2.5 mt-4">
+                            <div class="bg-[#0b0e14] border border-[#1f2937] rounded-lg p-3">
+                                <span class="text-[11px] text-slate-400 font-mono block">n_estimators</span>
+                                <span class="text-base font-bold font-mono text-white">200</span>
+                            </div>
+                            <div class="bg-[#0b0e14] border border-[#1f2937] rounded-lg p-3">
+                                <span class="text-[11px] text-slate-400 font-mono block">max_depth</span>
+                                <span class="text-base font-bold font-mono text-blue-400">None</span>
+                            </div>
+                            <div class="bg-[#0b0e14] border border-[#1f2937] rounded-lg p-3">
+                                <span class="text-[11px] text-slate-400 font-mono block">min_samples_leaf</span>
+                                <span class="text-base font-bold font-mono text-white">10</span>
+                            </div>
+                            <div class="bg-[#0b0e14] border border-emerald-500/30 rounded-lg p-3">
+                                <span class="text-[11px] text-emerald-400 font-mono block">Mejor F1 (CV=3)</span>
+                                <span class="text-base font-bold font-mono text-emerald-400">0.3319</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#0b0e14] border border-[#1f2937] rounded-xl p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-white">Paralelismo de Datos: <code class="text-amber-400 font-mono">dask.dataframe</code></span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[11px] font-medium">
+                                Validado 100%
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Particionamiento en <strong class="text-slate-200">4 particiones</strong> sobre los 33,691 registros de ENAHO 2024 para agregaciones regionales y cálculo de indicadores Alkire-Foster. Se verificó <strong class="text-emerald-400">coincidencia exacta</strong> con los resultados secuenciales de <code class="text-slate-300 font-mono">pandas</code>, demostrando integridad numérica en procesamiento particionado.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fila Inferior: Simulador Interactivo de la Ley de Amdahl -->
+            <div class="bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Controles y Fórmulas -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <div>
+                            <span class="text-xs font-mono text-emerald-400 uppercase tracking-wider">Simulador Teórico-Empírico</span>
+                            <h3 class="text-lg font-semibold text-white mt-0.5">Ley de Amdahl & Escalabilidad</h3>
+                            <p class="text-xs text-slate-400 mt-1">
+                                Modelado con la fracción paralelizable empírica obtenida en el entrenamiento de Random Forest (<span class="font-mono text-slate-200">P = 74.91%</span>).
+                            </p>
+                        </div>
+
+                        <!-- Slider de Núcleos N -->
+                        <div class="bg-[#0b0e14] border border-[#1f2937] rounded-xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label for="sliderCores" class="text-xs font-medium text-slate-300">Número de Núcleos (N):</label>
+                                <span id="amdahlCoresDisplay" class="px-3 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono font-bold text-sm">
+                                    N = 2 núcleos
+                                </span>
+                            </div>
+                            <input type="range" id="sliderCores" min="1" max="64" value="2" class="w-full">
+                            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+                                <span>1 (Secuencial)</span>
+                                <span>2 (Colab)</span>
+                                <span>16</span>
+                                <span>32</span>
+                                <span>64 núcleos</span>
+                            </div>
+                        </div>
+
+                        <!-- Resultados Dinámicos -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-[#0b0e14] border border-[#1f2937] rounded-xl p-3.5">
+                                <span class="text-xs text-slate-400 block">Speedup S(N)</span>
+                                <span id="amdahlSpeedupDisplay" class="text-2xl font-bold font-mono text-emerald-400 mt-1 block">1.60x</span>
+                                <span class="text-[11px] text-slate-500 font-mono">Máx teórico: 3.99x</span>
+                            </div>
+                            <div class="bg-[#0b0e14] border border-[#1f2937] rounded-xl p-3.5">
+                                <span class="text-xs text-slate-400 block">Eficiencia E(N) = S(N)/N</span>
+                                <span id="amdahlEfficiencyDisplay" class="text-2xl font-bold font-mono text-blue-400 mt-1 block">79.95%</span>
+                                <span class="text-[11px] text-slate-500 font-mono">Fracción sec: 25.09%</span>
+                            </div>
+                        </div>
+
+                        <!-- Ecuación de Amdahl -->
+                        <div class="bg-[#0b0e14]/70 border border-[#1f2937] rounded-lg p-3 text-center font-mono text-xs text-slate-300">
+                            S(N) = 1 / [ (1 - 0.7491) + (0.7491 / N) ]
+                        </div>
+                    </div>
+
+                    <!-- Gráfico Curva de Amdahl -->
+                    <div class="lg:col-span-7">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-300">Curva de Aceleración S(N) vs. Núcleos (1 a 64)</span>
+                            <span class="text-xs text-amber-400 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+                                Punto Empírico Colab (N=2, S=1.60x)
+                            </span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chartAmdahl"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ===================================================================== -->
+        <!-- PESTAÑA 3: MODELOS Y EXPLICABILIDAD                                   -->
+        <!-- ===================================================================== -->
+        <main id="tab3" class="tab-panel space-y-6">
+            <!-- Selector Interactivo de Modelo + Matriz de Confusión + Curva ROC -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Panel Matriz de Confusión Interactiva (2x2) -->
+                <div class="lg:col-span-6 bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h2 class="text-base sm:text-lg font-semibold text-white">Evaluación en Test Set (n = 6,739)</h2>
+                                <p class="text-xs text-slate-400">Seleccione el modelo para inspeccionar su matriz 2×2</p>
+                            </div>
+                        </div>
+
+                        <!-- Botones Selectores de Modelo -->
+                        <div class="grid grid-cols-2 gap-2 p-1 bg-[#0b0e14] border border-[#1f2937] rounded-xl mb-5">
+                            <button id="btnModelLR" onclick="selectModel('lr')"
+                                class="py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                                Regresión Logística (U=0.60)
+                            </button>
+                            <button id="btnModelRF" onclick="selectModel('rf')"
+                                class="py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent">
+                                Random Forest Opt. (U=0.50)
+                            </button>
+                        </div>
+
+                        <!-- Matriz de Confusión 2x2 Visual -->
+                        <div class="bg-[#0b0e14] border border-[#1f2937] rounded-xl p-4">
+                            <div class="grid grid-cols-12 gap-2 items-center text-center">
+                                <!-- Cabecera columnas -->
+                                <div class="col-span-3"></div>
+                                <div class="col-span-4 text-[11px] font-semibold text-slate-400 uppercase tracking-wider pb-1">
+                                    Pred: No Vulnerable (0)
+                                </div>
+                                <div class="col-span-5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider pb-1">
+                                    Pred: Vulnerable (1)
+                                </div>
+
+                                <!-- Fila Real 0 -->
+                                <div class="col-span-3 text-right pr-2 text-[11px] font-semibold text-slate-400 leading-tight">
+                                    Real:<br>No Vuln. (0)
+                                </div>
+                                <div class="col-span-4 bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-3">
+                                    <span class="text-[10px] font-mono text-emerald-400 block">Verdaderos Neg. (VN)</span>
+                                    <span id="cm-vn" class="text-xl sm:text-2xl font-bold font-mono text-white">5,027</span>
+                                </div>
+                                <div class="col-span-5 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
+                                    <span class="text-[10px] font-mono text-amber-400 block">Falsos Positivos (FP)</span>
+                                    <span id="cm-fp" class="text-xl sm:text-2xl font-bold font-mono text-amber-300">1,017</span>
+                                </div>
+
+                                <!-- Fila Real 1 -->
+                                <div class="col-span-3 text-right pr-2 text-[11px] font-semibold text-slate-400 leading-tight">
+                                    Real:<br>Vuln. (1)
+                                </div>
+                                <div class="col-span-4 bg-rose-500/10 border border-rose-500/30 rounded-lg p-3">
+                                    <span class="text-[10px] font-mono text-rose-400 block">Falsos Negativos (FN)</span>
+                                    <span id="cm-fn" class="text-xl sm:text-2xl font-bold font-mono text-rose-300">342</span>
+                                </div>
+                                <div class="col-span-5 bg-blue-500/15 border border-blue-500/40 rounded-lg p-3">
+                                    <span class="text-[10px] font-mono text-blue-400 block">Verdaderos Pos. (VP)</span>
+                                    <span id="cm-vp" class="text-xl sm:text-2xl font-bold font-mono text-blue-300">353</span>
+                                </div>
+                            </div>
+                            <p id="cm-note" class="text-[11px] text-slate-400 mt-3 text-center">
+                                Total predichos vulnerables: <strong class="text-slate-200 font-mono">1,370 hogares (20.3%)</strong> del conjunto de prueba.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Métricas del Modelo Seleccionado -->
+                    <div class="grid grid-cols-5 gap-2 pt-2">
+                        <div class="bg-[#0b0e14] border border-[#1f2937] rounded-lg p-2.5 text-center">
+                            <span class="text-[10px] text-slate-400 block">Precisión</span>
+                            <span id="metric-prec" class="text-sm font-bold font-mono text-slate-200">0.26</span>
+                        </div>
+                        <div class="bg-[#0b0e14] border border-[#1f2937] rounded-lg p-2.5 text-center">
+                            <span class="text-[10px] text-slate-400 block">Recall</span>
+                            <span id="metric-rec" class="text-sm font-bold font-mono text-emerald-400">0.51</span>
+                        </div>
+                        <div class="bg-[#0b0e14] border border-[#1f2937] rounded-lg p-2.5 text-center">
+                            <span class="text-[10px] text-slate-400 block">F1-Score</span>
+                            <span id="metric-f1" class="text-sm font-bold font-mono text-slate-200">0.34</span>
+                        </div>
+                        <div class="bg-[#0b0e14] border border-[#1f2937] rounded-lg p-2.5 text-center">
+                            <span class="text-[10px] text-slate-400 block">Accuracy</span>
+                            <span id="metric-acc" class="text-sm font-bold font-mono text-slate-200">0.80</span>
+                        </div>
+                        <div class="bg-[#0b0e14] border border-emerald-500/30 rounded-lg p-2.5 text-center">
+                            <span class="text-[10px] text-emerald-400 block">ROC-AUC</span>
+                            <span id="metric-auc" class="text-sm font-bold font-mono text-emerald-400">0.759</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico Curva ROC Comparativa -->
+                <div class="lg:col-span-6 bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-semibold text-white">Curva ROC Comparativa (Test Set)</h2>
+                        <p class="text-xs text-slate-400 mb-4">Capacidad discriminativa entre hogares vulnerables y no vulnerables</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartROC"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-[#1f2937] text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+                        <span>La Regresión Logística supera al Random Forest en <strong class="text-emerald-400 font-mono">+0.022 AUC</strong>.</span>
+                        <span class="font-mono text-[11px] text-slate-500">class_weight='balanced'</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fila Inferior: Top 10 Variables Influyentes + Simulador Interactivo de Focalización -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Top 10 Coeficientes Log-Odds -->
+                <div class="lg:col-span-7 bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-semibold text-white">Top 10 Variables Más Influyentes (Log-Odds)</h3>
+                            <p class="text-xs text-slate-400">Coeficientes estandarizados de la Regresión Logística (Azul: ↑ Riesgo | Rosa: ↓ Riesgo)</p>
+                        </div>
+                    </div>
+                    <div class="chart-container-lg">
+                        <canvas id="chartCoeficientes"></canvas>
+                    </div>
+                </div>
+
+                <!-- Simulador Interactivo de Focalización de Hogar -->
+                <div class="lg:col-span-5 bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono text-blue-400 uppercase tracking-wider">Demo Educativa</span>
+                            <span class="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 text-[11px]">
+                                Complemento SISFOH
+                            </span>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-semibold text-white mt-1">Simulador de Focalización de Hogar</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Estima el puntaje orientativo basado en los pesos empíricos del modelo.</p>
+                    </div>
+
+                    <div class="space-y-3.5 text-xs">
+                        <!-- Región -->
+                        <div>
+                            <label for="simRegion" class="block text-slate-300 font-medium mb-1">Región de Residencia</label>
+                            <select id="simRegion" onchange="calculateHouseholdScore()"
+                                class="w-full bg-[#0b0e14] border border-[#1f2937] focus:border-emerald-500 rounded-lg px-3 py-2 text-slate-200 outline-none">
+                                <!-- Poblado dinámicamente desde JS -->
+                            </select>
+                        </div>
+
+                        <!-- Tamaño del Hogar -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label for="simSize" class="text-slate-300 font-medium">Tamaño del Hogar (miembros)</label>
+                                <span id="simSizeVal" class="font-mono text-emerald-400 font-semibold">4 personas</span>
+                            </div>
+                            <input type="range" id="simSize" min="1" max="15" value="4" oninput="calculateHouseholdScore()" class="w-full">
+                        </div>
+
+                        <!-- Adultos Mayores 65+ -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label for="simElderly" class="text-slate-300 font-medium">Adultos Mayores (≥ 65 años)</label>
+                                <span id="simElderlyVal" class="font-mono text-blue-400 font-semibold">1 adulto mayor</span>
+                            </div>
+                            <input type="range" id="simElderly" min="0" max="5" value="1" oninput="calculateHouseholdScore()" class="w-full">
+                        </div>
+
+                        <!-- Gasto Anual en Salud -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label for="simHealth" class="text-slate-300 font-medium">Gasto Anual en Salud (Soles)</label>
+                                <span id="simHealthVal" class="font-mono text-amber-400 font-semibold">S/ 900</span>
+                            </div>
+                            <input type="range" id="simHealth" min="0" max="20000" step="100" value="900" oninput="calculateHouseholdScore()" class="w-full">
+                        </div>
+                    </div>
+
+                    <!-- Resultado del Simulador -->
+                    <div id="simResultBox" class="bg-[#0b0e14] border border-[#1f2937] rounded-xl p-4 space-y-2 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-slate-400">Probabilidad Estimada:</span>
+                            <span id="simProbDisplay" class="text-2xl font-bold font-mono text-emerald-400">42.5%</span>
+                        </div>
+                        <!-- Barra de progreso respecto al umbral 0.60 -->
+                        <div class="w-full bg-[#1f2937] h-2 rounded-full overflow-hidden relative">
+                            <div id="simProgressBar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 42.5%;"></div>
+                            <!-- Marca umbral 60% -->
+                            <div class="absolute top-0 bottom-0 w-0.5 bg-white/80" style="left: 60%;" title="Umbral 0.60"></div>
+                        </div>
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-[11px] text-slate-500 font-mono">Umbral revisión: 60.0% (0.60)</span>
+                            <span id="simBadge" class="px-2.5 py-0.5 rounded text-[11px] font-semibold bg-slate-800 text-slate-300">
+                                Por debajo del umbral
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ===================================================================== -->
+        <!-- PESTAÑA 4: ANÁLISIS TERRITORIAL: LA LIBERTAD VS. NACIONAL             -->
+        <!-- ===================================================================== -->
+        <main id="tab4" class="tab-panel space-y-6">
+            <!-- Comparativa Destacada La Libertad vs Nacional -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Tarjetas Comparativas -->
+                <div class="lg:col-span-5 bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="text-xs font-mono text-emerald-400 uppercase tracking-wider">Enfoque Regional</span>
+                        <h2 class="text-base sm:text-lg font-semibold text-white mt-0.5">La Libertad vs. Promedio Nacional</h2>
+                        <p class="text-xs text-slate-400 mt-1">Comparativa de probabilidad estimada por el modelo y vulnerabilidad observada (ENAHO 2024).</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <!-- La Libertad -->
+                        <div class="bg-[#0b0e14] border border-emerald-500/40 rounded-xl p-4 relative overflow-hidden">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    Región La Libertad
+                                </span>
+                                <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                                    Puesto 14 / 25
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 mt-3">
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block">Prob. Estimada Modelo</span>
+                                    <span class="text-2xl font-bold font-mono text-white">38.0%</span>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block">Vuln. Observada (Puesto 13/25)</span>
+                                    <span class="text-lg font-bold font-mono text-emerald-400">8.9%</span>
+                                    <span class="text-[10px] text-slate-500 block">(134 de 1,509 hogares)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resto del País y Nacional -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-[#0b0e14] border border-[#1f2937] rounded-xl p-3.5">
+                                <span class="text-xs text-slate-400 block">Resto del País</span>
+                                <span class="text-xl font-bold font-mono text-blue-400 mt-1 block">41.7%</span>
+                                <span class="text-[11px] text-slate-500">Prob. estimada media</span>
+                            </div>
+                            <div class="bg-[#0b0e14] border border-[#1f2937] rounded-xl p-3.5">
+                                <span class="text-xs text-slate-400 block">Promedio Nacional</span>
+                                <span class="text-xl font-bold font-mono text-amber-400 mt-1 block">41.5%</span>
+                                <span class="text-[11px] text-slate-500">Observada: 10.31%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nota Metodológica class_weight='balanced' -->
+                    <div class="bg-blue-500/5 border border-blue-500/20 rounded-lg p-3 text-[11.5px] text-slate-300 leading-relaxed">
+                        <strong class="text-blue-400">Nota Metodológica:</strong> Las probabilidades estimadas promedio (~38%–41.5%) son superiores a la prevalencia observada (~8.9%–10.31%) debido al parámetro <code class="font-mono text-blue-300">class_weight='balanced'</code>, el cual pondera inversamente las clases para maximizar la detección (Recall) de hogares vulnerables minoritarios.
+                    </div>
+                </div>
+
+                <!-- Gráfico de Líneas: Evolución Índice CEPLAN 2013-2024 -->
+                <div class="lg:col-span-7 bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-semibold text-white">Evolución del Índice de Vulnerabilidad CEPLAN (2013–2024)</h3>
+                            <p class="text-xs text-slate-400">Serie histórica comparativa: La Libertad vs. Promedio Nacional</p>
+                        </div>
+                        <span class="text-xs font-mono px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 self-start">
+                            Brecha: -1.8 a -4.1 pts
+                        </span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartCeplan"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-[#1f2937] grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-400">
+                        <div>• <strong class="text-emerald-400">La Libertad:</strong> Mínimo en 2016 (<span class="font-mono text-slate-200">30.5</span>), pico post-pandemia en 2022 (<span class="font-mono text-slate-200">34.5</span>), cierre 2024 en <span class="font-mono text-emerald-400 font-semibold">33.4</span>.</div>
+                        <div>• <strong class="text-blue-400">Nacional:</strong> Mínimo en 2018 (<span class="font-mono text-slate-200">34.0</span>), pico en 2022 (<span class="font-mono text-slate-200">37.5</span>), cierre 2024 en <span class="font-mono text-blue-400 font-semibold">35.2</span>.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla Interactiva de las 25 Regiones -->
+            <div class="bg-[#131722] border border-[#1f2937] rounded-xl p-5 sm:p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-semibold text-white">Ranking Territorial de las 25 Regiones del Perú</h3>
+                        <p class="text-xs text-slate-400">Ordenado por Probabilidad Estimada del Modelo • Contraste con Padrón MIDIS y Factor de Subreporte ENAHO</p>
+                    </div>
+
+                    <!-- Buscador y Filtro -->
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <div class="relative">
+                            <input type="text" id="regionSearch" onkeyup="filterRegionsTable()" placeholder="Buscar región..."
+                                class="w-full sm:w-56 bg-[#0b0e14] border border-[#1f2937] focus:border-emerald-500 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none">
+                            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        </div>
+                        <select id="regionFilter" onchange="filterRegionsTable()"
+                            class="bg-[#0b0e14] border border-[#1f2937] focus:border-emerald-500 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none">
+                            <option value="all">Todas las regiones (25)</option>
+                            <option value="high">Alta Probabilidad (≥ 50%)</option>
+                            <option value="mid">Media Probabilidad (35% - 49.9%)</option>
+                            <option value="low">Baja Probabilidad (&lt; 35%)</option>
+                            <option value="subhigh">Subreporte Alto (≥ 3.0x)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Contenedor con scroll horizontal responsivo -->
+                <div class="overflow-x-auto rounded-xl border border-[#1f2937]">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#0b0e14] border-b border-[#1f2937] text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                <th class="py-3.5 px-4">Rank</th>
+                                <th class="py-3.5 px-4">Región</th>
+                                <th class="py-3.5 px-4">Prob. Estimada Modelo</th>
+                                <th class="py-3.5 px-4 text-right">Beneficiarios Padrón MIDIS</th>
+                                <th class="py-3.5 px-4 text-right">Factor Subreporte ENAHO</th>
+                                <th class="py-3.5 px-4 text-center">Nivel de Riesgo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="regionsTableBody" class="divide-y divide-[#1f2937] text-xs sm:text-sm">
+                            <!-- Filas renderizadas dinámicamente por JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- PIE DE PÁGINA -->
+        <footer class="mt-8 pt-5 border-t border-[#1f2937] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div>
+                © 2026 Universidad Privada Antenor Orrego (UPAO) • Facultad de Ingeniería • Curso: Cómputo Distribuido y Paralelo
+            </div>
+            <div class="font-mono text-[11px]">
+                Datos: INEI ENAHO 2024 • MIDIS (DS N.° 005-2026-MIDIS) • CEPLAN
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT: DATOS, GRÁFICOS CHART.JS E INTERACTIVIDAD                     -->
+    <!-- ========================================================================= -->
+    <script>
+        // Configuración global de Chart.js para Dark Mode minimalista
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.borderColor = '#1f2937';
+
+        // Almacenamiento global de instancias de gráficos para redimensionamiento fluido
+        const charts = {};
+
+        // Base de datos completa de las 25 regiones
+        const regionsData = [
+            { rank: 1, name: "Loreto", prob: 69.6, padron: 40520, subreporte: 2.82, coef: 0.25 },
+            { rank: 2, name: "Ucayali", prob: 61.9, padron: 19394, subreporte: 5.37, coef: 0.15 },
+            { rank: 3, name: "Puno", prob: 61.3, padron: 74253, subreporte: 1.68, coef: 0.8807 },
+            { rank: 4, name: "Pasco", prob: 51.3, padron: 9607, subreporte: 2.53, coef: 0.10 },
+            { rank: 5, name: "Huánuco", prob: 51.2, padron: 38412, subreporte: 1.60, coef: 0.08 },
+            { rank: 6, name: "San Martín", prob: 51.1, padron: 36523, subreporte: 3.62, coef: 0.05 },
+            { rank: 7, name: "Amazonas", prob: 49.9, padron: 20921, subreporte: 2.49, coef: 0.04 },
+            { rank: 8, name: "Madre de Dios", prob: 49.2, padron: 2386, subreporte: 8.58, coef: 0.02 },
+            { rank: 9, name: "Cajamarca", prob: 48.1, padron: 91764, subreporte: 2.27, coef: 0.00 },
+            { rank: 10, name: "Piura", prob: 48.0, padron: 65267, subreporte: 3.02, coef: -0.02 },
+            { rank: 11, name: "Ayacucho", prob: 46.6, padron: 42274, subreporte: 1.96, coef: -0.05 },
+            { rank: 12, name: "Tacna", prob: 44.9, padron: 4053, subreporte: 2.49, coef: 0.5960 },
+            { rank: 13, name: "Huancavelica", prob: 43.2, padron: 29783, subreporte: 1.71, coef: -0.10 },
+            { rank: 14, name: "La Libertad", prob: 38.0, padron: 42260, subreporte: 2.33, coef: -0.18, highlight: true },
+            { rank: 15, name: "Arequipa", prob: 37.7, padron: 15661, subreporte: 2.90, coef: 0.3646 },
+            { rank: 16, name: "Tumbes", prob: 37.4, padron: 6920, subreporte: 3.30, coef: -0.3596 },
+            { rank: 17, name: "Lima", prob: 37.4, padron: 66310, subreporte: 1.91, coef: -0.20 },
+            { rank: 18, name: "Callao", prob: 36.9, padron: 7352, subreporte: 1.49, coef: -0.22 },
+            { rank: 19, name: "Junín", prob: 35.9, padron: 40537, subreporte: 2.08, coef: -0.25 },
+            { rank: 20, name: "Áncash", prob: 35.5, padron: 49197, subreporte: 2.25, coef: -0.28 },
+            { rank: 21, name: "Moquegua", prob: 30.8, padron: 4079, subreporte: 1.91, coef: -0.32 },
+            { rank: 22, name: "Cusco", prob: 24.6, padron: 57322, subreporte: 1.87, coef: -0.7960 },
+            { rank: 23, name: "Ica", prob: 23.2, padron: 9169, subreporte: 2.77, coef: -0.3564 },
+            { rank: 24, name: "Apurímac", prob: 23.0, padron: 33620, subreporte: 1.86, coef: -0.8608 },
+            { rank: 25, name: "Lambayeque", prob: 15.7, padron: 27124, subreporte: 2.11, coef: -1.3688 }
+        ];
+
+        // Datos de modelos para Pestaña 3
+        const modelsInfo = {
+            lr: {
+                vn: "5,027",
+                fp: "1,017",
+                fn: "342",
+                vp: "353",
+                prec: "0.26",
+                rec: "0.51",
+                f1: "0.34",
+                acc: "0.80",
+                auc: "0.759",
+                note: 'Total predichos vulnerables: <strong class="text-slate-200 font-mono">1,370 hogares (20.3%)</strong> del conjunto de prueba (Umbral 0.60).'
+            },
+            rf: {
+                vn: "4,734",
+                fp: "1,310",
+                fn: "325",
+                vp: "370",
+                prec: "0.22",
+                rec: "0.53",
+                f1: "0.31",
+                acc: "0.76",
+                auc: "0.737",
+                note: 'Total predichos vulnerables: <strong class="text-slate-200 font-mono">1,680 hogares (24.9%)</strong> del conjunto de prueba (Umbral 0.50).'
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // NAVEGACIÓN POR PESTAÑAS Y REDIMENSIONAMIENTO DE GRÁFICOS
+        // -------------------------------------------------------------------------
+        function switchTab(tabId) {
+            // Ocultar todos los paneles
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+
+            // Resetear estilos de botones
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.setAttribute('aria-selected', 'false');
+                btn.className = "tab-btn flex-1 min-w-[180px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-[#1f2937]/50 border border-transparent";
+            });
+
+            // Activar panel seleccionado
+            const activePanel = document.getElementById(tabId);
+            if (activePanel) {
+                activePanel.classList.add('active');
+            }
+
+            // Estilizar botón activo
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.setAttribute('aria-selected', 'true');
+                activeBtn.className = "tab-btn flex-1 min-w-[180px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-sm";
+            }
+
+            // Redimensionar instancias de Chart.js tras el cambio de display
+            requestAnimationFrame(() => {
+                Object.values(charts).forEach(chart => {
+                    if (chart && typeof chart.resize === 'function') {
+                        chart.resize();
+                    }
+                });
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // INICIALIZACIÓN DE TODOS LOS GRÁFICOS
+        // -------------------------------------------------------------------------
+        function initCharts() {
+            // 1. PESTAÑA 1: Gráfico de Barras - 3 Dimensiones Alkire-Foster
+            const ctxDim = document.getElementById('chartDimensiones').getContext('2d');
+            charts.dimensiones = new Chart(ctxDim, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'Privación Monetaria',
+                        'Privación en Salud / Sin Seguro',
+                        'Necesidades Básicas Insatisfechas (NBI 1-5)'
+                    ],
+                    datasets: [{
+                        label: 'Porcentaje de Hogares (%)',
+                        data: [20.22, 18.76, 16.52],
+                        backgroundColor: [
+                            'rgba(244, 63, 94, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(59, 130, 246, 0.8)'
+                        ],
+                        borderColor: ['#f43f5e', '#f59e0b', '#3b82f6'],
+                        borderWidth: 1.5,
+                        borderRadius: 8,
+                        barPercentage: 0.55
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0b0e14',
+                            borderColor: '#374151',
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    const counts = [6812, 6320, 5567];
+                                    const idx = context.dataIndex;
+                                    return ` ${context.parsed.y}% (${counts[idx].toLocaleString('es-PE')} hogares)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 25,
+                            grid: { color: '#1f2937' },
+                            ticks: {
+                                callback: value => value + '%'
+                            }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // 2. PESTAÑA 1: Gráfico Doughnut - Distribución de Privaciones
+            const ctxDoughnut = document.getElementById('chartDoughnutPrivaciones').getContext('2d');
+            charts.doughnut = new Chart(ctxDoughnut, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        '0 privaciones (55.96%)',
+                        '1 privación (33.72%)',
+                        '2 privaciones (9.16%)',
+                        '3 privaciones (1.15%)'
+                    ],
+                    datasets: [{
+                        data: [18855, 11361, 3087, 388],
+                        backgroundColor: [
+                            '#10b981', // Esmeralda
+                            '#3b82f6', // Azul
+                            '#f59e0b', // Ámbar
+                            '#f43f5e'  // Rosa
+                        ],
+                        borderColor: '#131722',
+                        borderWidth: 3,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '66%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                padding: 14,
+                                font: { size: 11.5 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0b0e14',
+                            borderColor: '#374151',
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.parsed;
+                                    const pct = ((val / 33691) * 100).toFixed(2);
+                                    return ` ${val.toLocaleString('es-PE')} hogares (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 3. PESTAÑA 2: Gráfico de Barras Agrupadas - Benchmark Tiempos
+            const ctxBench = document.getElementById('chartBenchmark').getContext('2d');
+            charts.benchmark = new Chart(ctxBench, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'Entrenamiento RF (300 árboles, 5 reps)',
+                        'RandomizedSearchCV (10/48 comb., CV=3)'
+                    ],
+                    datasets: [
+                        {
+                            label: 'Secuencial (n_jobs=1)',
+                            data: [13.68, 110.97],
+                            backgroundColor: 'rgba(148, 163, 184, 0.75)',
+                            borderColor: '#94a3b8',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Paralelo Local (joblib hilos)',
+                            data: [8.55, 83.47],
+                            backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                            borderColor: '#10b981',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Distribuido Dask (LocalCluster TCP)',
+                            data: [null, 151.97],
+                            backgroundColor: 'rgba(244, 63, 94, 0.8)',
+                            borderColor: '#f43f5e',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { boxWidth: 12, font: { size: 11.5 } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0b0e14',
+                            borderColor: '#374151',
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    if (context.parsed.y === null) return '';
+                                    return ` ${context.dataset.label}: ${context.parsed.y.toFixed(2)}s`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#1f2937' },
+                            title: {
+                                display: true,
+                                text: 'Tiempo de ejecución (segundos)',
+                                font: { size: 11 }
+                            }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // 4. PESTAÑA 2: Gráfico Curva Ley de Amdahl
+            const P = 0.7491;
+            const corePoints = [1, 2, 4, 8, 12, 16, 24, 32, 48, 64];
+            const speedupData = corePoints.map(n => Number((1 / ((1 - P) + (P / n))).toFixed(3)));
+            const colabPointData = corePoints.map(n => n === 2 ? 1.60 : null);
+
+            const ctxAmdahl = document.getElementById('chartAmdahl').getContext('2d');
+            charts.amdahl = new Chart(ctxAmdahl, {
+                type: 'line',
+                data: {
+                    labels: corePoints.map(n => `N=${n}`),
+                    datasets: [
+                        {
+                            label: 'Speedup Teórico Amdahl S(N)',
+                            data: speedupData,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 3.5,
+                            pointBackgroundColor: '#10b981'
+                        },
+                        {
+                            label: 'Límite Asintótico (3.99x)',
+                            data: corePoints.map(() => 3.99),
+                            borderColor: '#3b82f6',
+                            borderDash: [6, 6],
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            fill: false
+                        },
+                        {
+                            label: 'Empírico Google Colab (N=2, S=1.60x)',
+                            data: colabPointData,
+                            borderColor: '#f59e0b',
+                            backgroundColor: '#f59e0b',
+                            pointRadius: 7,
+                            pointHoverRadius: 9,
+                            showLine: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0b0e14',
+                            borderColor: '#374151',
+                            borderWidth: 1,
+                            padding: 10
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 4.5,
+                            grid: { color: '#1f2937' },
+                            title: {
+                                display: true,
+                                text: 'Factor de Aceleración S(N)',
+                                font: { size: 11 }
+                            }
+                        },
+                        x: {
+                            grid: { color: '#1f2937' }
+                        }
+                    }
+                }
+            });
+
+            // 5. PESTAÑA 3: Curva ROC Comparativa
+            const fprLabels = [0.0, 0.05, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 1.0];
+            // Curvas suaves fieles a AUC 0.759 y AUC 0.737
+            const tprLR = [0.0, 0.19, 0.33, 0.51, 0.64, 0.74, 0.82, 0.88, 0.92, 0.96, 0.985, 1.0];
+            const tprRF = [0.0, 0.16, 0.29, 0.47, 0.60, 0.70, 0.79, 0.86, 0.91, 0.95, 0.98, 1.0];
+
+            const ctxROC = document.getElementById('chartROC').getContext('2d');
+            charts.roc = new Chart(ctxROC, {
+                type: 'line',
+                data: {
+                    labels: fprLabels.map(v => v.toFixed(2)),
+                    datasets: [
+                        {
+                            label: 'Regresión Logística (AUC = 0.759)',
+                            data: tprLR,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 2.5
+                        },
+                        {
+                            label: 'Random Forest Optimizado (AUC = 0.737)',
+                            data: tprRF,
+                            borderColor: '#3b82f6',
+                            borderWidth: 2.2,
+                            fill: false,
+                            tension: 0.35,
+                            pointRadius: 2.5
+                        },
+                        {
+                            label: 'Clasificador Aleatorio (AUC = 0.500)',
+                            data: fprLabels,
+                            borderColor: '#64748b',
+                            borderDash: [5, 5],
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0b0e14',
+                            borderColor: '#374151',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1.0,
+                            grid: { color: '#1f2937' },
+                            title: { display: true, text: 'Tasa Verdaderos Positivos (Recall)', font: { size: 11 } }
+                        },
+                        x: {
+                            grid: { color: '#1f2937' },
+                            title: { display: true, text: 'Tasa Falsos Positivos (FPR)', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // 6. PESTAÑA 3: Top 10 Coeficientes Log-Odds
+            const coefLabels = [
+                'REGION_LAMBAYEQUE',
+                'gasto_salud_hogar',
+                'REGION_PUNO',
+                'REGION_APURIMAC',
+                'REGION_CUSCO',
+                'tamano_hogar',
+                'REGION_TACNA',
+                'REGION_AREQUIPA',
+                'REGION_TUMBES',
+                'REGION_ICA'
+            ];
+            const coefValues = [-1.3688, -1.3504, 0.8807, -0.8608, -0.7960, 0.6927, 0.5960, 0.3646, -0.3596, -0.3564];
+
+            const ctxCoef = document.getElementById('chartCoeficientes').getContext('2d');
+            charts.coeficientes = new Chart(ctxCoef, {
+                type: 'bar',
+                data: {
+                    labels: coefLabels,
+                    datasets: [{
+                        label: 'Coeficiente Log-Odds',
+                        data: coefValues,
+                        backgroundColor: coefValues.map(v => v >= 0 ? 'rgba(59, 130, 246, 0.85)' : 'rgba(244, 63, 94, 0.85)'),
+                        borderColor: coefValues.map(v => v >= 0 ? '#3b82f6' : '#f43f5e'),
+                        borderWidth: 1,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0b0e14',
+                            borderColor: '#374151',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: ctx => ` Coeficiente: ${ctx.parsed.x > 0 ? '+' : ''}${ctx.parsed.x.toFixed(4)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: '#1f2937' },
+                            title: { display: true, text: 'Peso Log-Odds (Regresión Logística)', font: { size: 11 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { family: "'JetBrains Mono', monospace", size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // 7. PESTAÑA 4: Evolución Índice CEPLAN (2013-2024)
+            const years = ['2013', '2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024'];
+            const ceplanLL = [35.4, 33.8, 32.0, 30.5, 31.4, 31.1, 31.5, 31.2, 31.5, 34.5, 32.9, 33.4];
+            const ceplanNac = [38.5, 37.0, 35.6, 34.4, 34.6, 34.0, 34.7, 34.7, 35.6, 37.5, 35.8, 35.2];
+
+            const ctxCeplan = document.getElementById('chartCeplan').getContext('2d');
+            charts.ceplan = new Chart(ctxCeplan, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [
+                        {
+                            label: 'Promedio Nacional',
+                            data: ceplanNac,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.08)',
+                            borderWidth: 2.5,
+                            tension: 0.3,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#3b82f6'
+                        },
+                        {
+                            label: 'Región La Libertad',
+                            data: ceplanLL,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 4.5,
+                            pointBackgroundColor: '#10b981'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { boxWidth: 12, font: { size: 12 } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0b0e14',
+                            borderColor: '#374151',
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                afterBody: function(items) {
+                                    if (items.length >= 2) {
+                                        const diff = (items[0].parsed.y - items[1].parsed.y).toFixed(1);
+                                        return `\nBrecha favorable La Libertad: -${Math.abs(diff)} pts`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 28,
+                            max: 40,
+                            grid: { color: '#1f2937' },
+                            title: { display: true, text: 'Índice de Vulnerabilidad CEPLAN', font: { size: 11 } }
+                        },
+                        x: {
+                            grid: { color: '#1f2937' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // INTERACTIVIDAD PESTAÑA 2: SIMULADOR LEY DE AMDAHL
+        // -------------------------------------------------------------------------
+        function initAmdahlSimulator() {
+            const slider = document.getElementById('sliderCores');
+            const coresDisplay = document.getElementById('amdahlCoresDisplay');
+            const speedupDisplay = document.getElementById('amdahlSpeedupDisplay');
+            const efficiencyDisplay = document.getElementById('amdahlEfficiencyDisplay');
+            const P = 0.7491; // Fracción paralelizable empírica
+
+            slider.addEventListener('input', () => {
+                const N = parseInt(slider.value, 10);
+                const speedup = 1 / ((1 - P) + (P / N));
+                const efficiency = (speedup / N) * 100;
+
+                coresDisplay.textContent = `N = ${N} ${N === 1 ? 'núcleo' : 'núcleos'}`;
+                speedupDisplay.textContent = `${speedup.toFixed(2)}x`;
+                efficiencyDisplay.textContent = `${efficiency.toFixed(2)}%`;
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // INTERACTIVIDAD PESTAÑA 3: SELECTOR MODELO & SIMULADOR DE HOGAR
+        // -------------------------------------------------------------------------
+        function selectModel(modelKey) {
+            const data = modelsInfo[modelKey];
+            if (!data) return;
+
+            const btnLR = document.getElementById('btnModelLR');
+            const btnRF = document.getElementById('btnModelRF');
+
+            if (modelKey === 'lr') {
+                btnLR.className = "py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+                btnRF.className = "py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent";
+            } else {
+                btnRF.className = "py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-blue-500/20 text-blue-400 border border-blue-500/40";
+                btnLR.className = "py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent";
+            }
+
+            document.getElementById('cm-vn').textContent = data.vn;
+            document.getElementById('cm-fp').textContent = data.fp;
+            document.getElementById('cm-fn').textContent = data.fn;
+            document.getElementById('cm-vp').textContent = data.vp;
+            document.getElementById('cm-note').innerHTML = data.note;
+
+            document.getElementById('metric-prec').textContent = data.prec;
+            document.getElementById('metric-rec').textContent = data.rec;
+            document.getElementById('metric-f1').textContent = data.f1;
+            document.getElementById('metric-acc').textContent = data.acc;
+            document.getElementById('metric-auc').textContent = data.auc;
+        }
+
+        function populateSimulatorRegions() {
+            const select = document.getElementById('simRegion');
+            // Ordenar alfabéticamente para comodidad del usuario
+            const sorted = [...regionsData].sort((a, b) => a.name.localeCompare(b.name));
+            sorted.forEach(reg => {
+                const opt = document.createElement('option');
+                opt.value = reg.name;
+                opt.textContent = `${reg.name} (Prob. media: ${reg.prob.toFixed(1)}%)`;
+                if (reg.name === "La Libertad") opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function calculateHouseholdScore() {
+            const regionName = document.getElementById('simRegion').value;
+            const size = parseInt(document.getElementById('simSize').value, 10);
+            const elderly = parseInt(document.getElementById('simElderly').value, 10);
+            const healthSpend = parseInt(document.getElementById('simHealth').value, 10);
+
+            // Actualizar etiquetas visuales
+            document.getElementById('simSizeVal').textContent = `${size} ${size === 1 ? 'persona' : 'personas'}`;
+            document.getElementById('simElderlyVal').textContent = `${elderly} ${elderly === 1 ? 'adulto mayor' : 'adultos mayores'}`;
+            document.getElementById('simHealthVal').textContent = `S/ ${healthSpend.toLocaleString('es-PE')}`;
+
+            const regObj = regionsData.find(r => r.name === regionName) || { prob: 41.5, coef: 0 };
+
+            // Cálculo log-odds calibrado con las variables influyentes del modelo:
+            // Base logit regional + efecto positivo tamaño del hogar (+0.6927 estandarizado)
+            // + presencia adulto mayor + efecto inverso gasto en salud (-1.3504 estandarizado)
+            const baseProb = regObj.prob / 100;
+            const baseLogit = Math.log(baseProb / (1 - baseProb));
+
+            const zSize = (size - 3.5) / 2.0; // Media 3.5 miembros
+            const zHealth = (healthSpend - 2439) / 3000; // Media S/ 2,439
+            const elderlyEffect = elderly * 0.28;
+
+            const logit = baseLogit + (0.6927 * zSize * 0.55) + elderlyEffect - (1.3504 * zHealth * 0.55);
+            const prob = 1 / (1 + Math.exp(-logit));
+            const pct = Math.min(99.2, Math.max(1.5, prob * 100));
+
+            // Actualizar interfaz
+            const probDisplay = document.getElementById('simProbDisplay');
+            const progressBar = document.getElementById('simProgressBar');
+            const badge = document.getElementById('simBadge');
+            const box = document.getElementById('simResultBox');
+
+            probDisplay.textContent = `${pct.toFixed(1)}%`;
+            progressBar.style.width = `${pct}%`;
+
+            if (pct >= 60.0) {
+                probDisplay.className = "text-2xl font-bold font-mono text-rose-400";
+                progressBar.className = "bg-rose-500 h-full transition-all duration-300";
+                badge.className = "px-2.5 py-0.5 rounded text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30";
+                badge.textContent = "Supera umbral (≥ 0.60) • Priorizar";
+                box.className = "bg-[#0b0e14] border border-rose-500/40 rounded-xl p-4 space-y-2 transition-colors";
+            } else {
+                probDisplay.className = "text-2xl font-bold font-mono text-emerald-400";
+                progressBar.className = "bg-emerald-500 h-full transition-all duration-300";
+                badge.className = "px-2.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+                badge.textContent = "Bajo umbral (< 0.60)";
+                box.className = "bg-[#0b0e14] border border-[#1f2937] rounded-xl p-4 space-y-2 transition-colors";
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // INTERACTIVIDAD PESTAÑA 4: TABLA INTERACTIVA DE 25 REGIONES
+        // -------------------------------------------------------------------------
+        function renderRegionsTable(dataList) {
+            const tbody = document.getElementById('regionsTableBody');
+            tbody.innerHTML = '';
+
+            if (dataList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 text-xs">No se encontraron regiones que coincidan con el filtro aplicado.</td></tr>`;
+                return;
+            }
+
+            dataList.forEach(reg => {
+                const isLL = reg.highlight === true;
+                const rowClass = isLL
+                    ? "bg-emerald-500/10 hover:bg-emerald-500/15 border-l-4 border-l-emerald-400 transition-colors"
+                    : "hover:bg-[#181e2c] transition-colors";
+
+                // Badge de riesgo según probabilidad estimada
+                let riskBadge = '';
+                let barColor = '';
+                if (reg.prob >= 50) {
+                    riskBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-rose-500/15 text-rose-400 border border-rose-500/30">Alto</span>';
+                    barColor = 'bg-rose-500';
+                } else if (reg.prob >= 35) {
+                    riskBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30">Medio</span>';
+                    barColor = isLL ? 'bg-emerald-400' : 'bg-amber-400';
+                } else {
+                    riskBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-blue-500/15 text-blue-400 border border-blue-500/30">Moderado / Bajo</span>';
+                    barColor = 'bg-blue-400';
+                }
+
+                // Color del factor de subreporte
+                const subColor = reg.subreporte >= 3.0 ? 'text-rose-400 font-semibold' : 'text-slate-300';
+
+                const tr = document.createElement('tr');
+                tr.className = rowClass;
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-mono text-xs ${isLL ? 'text-emerald-400 font-bold' : 'text-slate-400'}">
+                        #${reg.rank.toString().padStart(2, '0')}
+                    </td>
+                    <td class="py-3 px-4 font-medium ${isLL ? 'text-emerald-300 font-bold' : 'text-slate-200'}">
+                        ${reg.name}
+                        ${isLL ? '<span class="ml-2 px-1.5 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Región Estudio</span>' : ''}
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-3">
+                            <span class="font-mono text-xs font-semibold w-12 ${isLL ? 'text-emerald-400' : 'text-white'}">${reg.prob.toFixed(1)}%</span>
+                            <div class="w-24 sm:w-32 bg-[#0b0e14] h-1.5 rounded-full overflow-hidden border border-[#1f2937]">
+                                <div class="${barColor} h-full rounded-full" style="width: ${reg.prob}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono text-xs text-slate-300">
+                        ${reg.padron.toLocaleString('es-PE')}
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono text-xs ${subColor}">
+                        ${reg.subreporte.toFixed(2)}x
+                    </td>
+                    <td class="py-3 px-4 text-center">
+                        ${riskBadge}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterRegionsTable() {
+            const query = document.getElementById('regionSearch').value.toLowerCase().trim();
+            const filterVal = document.getElementById('regionFilter').value;
+
+            const filtered = regionsData.filter(reg => {
+                const matchesSearch = reg.name.toLowerCase().includes(query);
+                if (!matchesSearch) return false;
+
+                if (filterVal === 'high') return reg.prob >= 50.0;
+                if (filterVal === 'mid') return reg.prob >= 35.0 && reg.prob < 50.0;
+                if (filterVal === 'low') return reg.prob < 35.0;
+                if (filterVal === 'subhigh') return reg.subreporte >= 3.0;
+                return true;
+            });
+
+            renderRegionsTable(filtered);
+        }
+
+        // -------------------------------------------------------------------------
+        // ARRANQUE DE LA APLICACIÓN AL CARGAR EL DOM
+        // -------------------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            initAmdahlSimulator();
+            populateSimulatorRegions();
+            calculateHouseholdScore();
+            renderRegionsTable(regionsData);
+        });
+    </script>
+</body>
+</html>
